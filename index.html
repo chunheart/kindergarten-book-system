@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>📚 幼稚園借書登記系統</title>
+
+<style>
+body{
+  font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+  background:linear-gradient(180deg,#fff6cc,#e6f7ff);
+  text-align:center;
+  padding:20px;
+}
+h1{color:#ff8a65;font-size:36px;}
+.card{
+  background:#fff;
+  border-radius:40px;
+  padding:28px;
+  max-width:700px;
+  margin:24px auto;
+  box-shadow:0 14px 30px rgba(0,0,0,.12);
+}
+button{
+  font-size:22px;
+  padding:18px 34px;
+  border-radius:999px;
+  border:none;
+  cursor:pointer;
+  margin:10px;
+
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    filter 0.12s ease;
+}
+/* 標題縮一點空間 */
+#pageTeacherHome h2{
+  margin: 6px 0 12px;   /* 上小、下留一點 */
+  font-size: 24px;      /* 原本偏大 */
+}
+
+/* 按鈕區不要撐高 */
+#pageTeacherHome button{
+  padding: 10px 20px;   /* 原本很胖 */
+  margin: 6px;
+  font-size: 16px;
+}
+
+/* 分隔線不要佔太多高度 */
+#pageTeacherHome hr{
+  margin: 12px 0;
+}
+
+.add-btn{background:#81c784;color:#fff;}
+.borrow-btn{background:#64b5f6;color:#fff;}
+.warn-btn{background:#ef9a9a;color:#fff;}
+.student-btn{
+  background:#fff3c4;
+  border-radius:24px;
+  padding:14px;
+  font-size:18px;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* 🐆 學生頭像 */
+.student-avatar{
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-image: url("images/student-avatar.png");
+  background-size: cover;
+  background-position: center;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+input{
+  width:92%;
+  padding:16px;
+  margin:10px 0;
+  border-radius:22px;
+  border:2px solid #f0f0f0;
+  font-size:18px;
+}
+/* 修改此處讓清單自動撐開，不使用內捲動 */
+.student-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); /* 加寬一點更好點擊 */
+  gap: 20px;
+  max-height: none; /* 移除高度限制 */
+  overflow-y: visible; 
+  padding: 20px;
+}
+ul{padding:0;}
+li{
+  list-style:none;
+  background:#e8f5e9;
+  margin:10px 0;
+  padding:16px;
+  border-radius:22px;
+  font-size:22px;
+}
+.reward{
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(255,255,255,.95);
+  z-index:999;
+}
+.reward-box{
+  background:#fff;
+  border-radius:50px;
+  padding:100px 120px;   /*  放大舞台 */
+  font-size:72px;
+}
+.reward-text{font-size:32px;}
+#buddy{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  font-size:64px;
+  z-index:1000; /* 🐰 永遠在煙火上面 */
+  filter: drop-shadow(0 0 10px rgba(255,200,150,0.9));
+}
+#buddy-text{
+  background:#fff;
+  border-radius:18px;
+  padding:10px 16px;
+  font-size:16px;
+  margin-top:8px;
+}
+/* 🎒 學生模式：本週借書圖示牆 */
+#weeklyRecordSection{
+  margin-top:20px;
+}
+
+#weeklyRecords{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:10px;
+}
+
+#weeklyRecords li{
+  font-size:56px;
+  background:none;
+  padding:4px;
+}
+
+.week-note{
+  font-size:14px;
+  color:#888;
+  margin-bottom:8px;
+}
+
+.student-hide{
+  display:none;
+}
+/* 🛠️ 老師管理後台風格 */
+#pageTeacher h3{
+  text-align:left;
+  font-size:20px;
+  margin-bottom:12px;
+}
+
+#pageTeacher input{
+  font-size:16px;
+}
+
+#pageTeacher button{
+  font-size:16px;
+  padding:10px 20px;
+  margin:6px;
+}
+
+#pageTeacher .card{
+  background:#f9fafb;
+}
+
+/* 🎆 輕量 Emoji 獎勵動畫 */
+@keyframes floatPop {
+  0% {
+    transform: scale(0.6) translateY(30px);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.1) translateY(-10px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(-30px);
+    opacity: 1;
+  }
+}
+
+/* 🐰 兔子狀態 */
+#buddy {
+  transition: transform 0.3s ease;
+}
+/* 🐰 預設表情（新手） */
+#buddy::before {
+  content: "";
+  display: inline-block;
+  width: 110px;
+  height: 110px;
+
+  background-image: var(--buddy-img);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+
+  animation: bunny-float 2.2s ease-in-out infinite;
+}
+
+/* 🐰 漂浮動畫 */
+@keyframes bunny-float {
+  0%   { transform: translateY(0); }
+  50%  { transform: translateY(-8px); }
+  100% { transform: translateY(0); }
+}
+/* 😄 普通開心：小跳 */
+#buddy.happy::before {
+  transform: translateY(-16px) scale(1.05);
+  transition: transform 0.3s ease;
+}
+
+/* 🤩 超開心：大跳 + 發光 */
+#buddy.super::before {
+  transform: translateY(-28px) scale(1.15);
+  filter: drop-shadow(0 0 12px gold);
+  transition: transform 0.35s ease;
+}
+
+/* 🐆 LeopardRead 微微點頭（借 1 本） */
+#buddy.nod::before {
+  animation: nodHead 0.6s ease-in-out;
+}
+
+/* 🐆 LeopardRead 眼睛閃亮（借滿 8 本） */
+#buddy.glow::before {
+  filter: drop-shadow(0 0 16px gold) brightness(1.2);
+}
+
+/* 點頭動畫 */
+@keyframes nodHead {
+  0%   { transform: translateY(0); }
+  30%  { transform: translateY(6px); }
+  60%  { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+
+/* 🧩 本週借書彈窗（像系統警告） */
+.popup-mask{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.4);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:3000;
+}
+
+.popup-box{
+  position: relative;
+  background:#fff;
+  border-radius:40px;
+  padding:28px;
+  max-width:700px;
+  width:90%;
+  box-shadow:0 20px 40px rgba(0,0,0,.25);
+}
+
+/* ❌ 彈窗右上角關閉按鈕 */
+.popup-close{
+  position:absolute;
+  top:18px;
+  right:20px;
+  font-size:48px;
+  cursor:pointer;
+  padding:10px;        /* 👈 點擊範圍變大 */
+  opacity:0.6;
+  transition:0.2s;
+}
+
+.popup-close:hover{
+  opacity:1;
+  transform:scale(1.15);
+}
+
+/* 🎓 學期結算（安全） */
+.btn-safe{
+  background:#81c784;        /* 綠色 */
+  color:#fff;
+}
+
+/* 🧹 重置班級（危險） */
+.btn-danger{
+  background:#e57373;        /* 紅色 */
+  color:#fff;
+}
+
+/* 按鈕下方說明文字 */
+.btn-desc{
+  font-size:13px;
+  color:#666;
+  margin-top:6px;
+  line-height:1.4;
+}
+
+/* 🕒 老師模式倒數顯示 */
+#teacherTimerBar{
+  position: fixed;
+  top: 12px;
+  right: 20px;
+  background: rgba(0,0,0,0.65);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  z-index: 5000;
+  display: none;
+}
+
+/* 👀 老師模式背景 */
+body.teacher-mode{
+  background: linear-gradient(180deg,#e0e0e0,#bdbdbd);
+}
+
+.top-nav{
+  display:flex;
+  gap:12px;
+  justify-content:flex-start;
+  padding:12px 16px;
+  background:#14a3a3;
+  border-radius:16px;
+  margin-bottom:20px;
+}
+
+.top-nav button{
+  background:rgba(255,255,255,0.2);
+  color:#fff;
+  border:none;
+  padding:10px 18px;
+  border-radius:999px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+.top-nav button:hover{
+  background:rgba(255,255,255,0.35);
+}
+
+/* 🎉 頒獎模式整體背景 */
+body.award-mode{
+  background: linear-gradient(180deg,#fffde7,#fff9c4);
+}
+
+/* 🏆 頒獎卡片 */
+body.award-mode #pageReward{
+  max-width: 900px;
+  border-radius: 48px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.18);
+}
+
+/* 🎁 標題放大 */
+body.award-mode #pageReward h2{
+  font-size: 42px;
+  margin-bottom: 8px;
+}
+
+/* 📅 週期淡一點 */
+body.award-mode .week-note{
+  font-size: 18px;
+  color: #777;
+}
+
+/* 🏅 本週獎勵圖示（毛毛蟲 / 蝴蝶） */
+.reward-badge{
+  width: 56px;
+  height: 56px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  display: inline-block;
+  vertical-align: middle;
+  opacity: 0.9;              /* 稍微退後一點 */
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+}
+
+/* 📘 借書書本 icon（取代 📚） */
+.book-icon{
+  width: 60px;
+  height: 60px;
+  background-image: url("images/book.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+#weeklyRecords .book-icon{
+  animation: bookFloat 2s ease-in-out infinite;
+}
+@keyframes bookFloat{
+  0%   { transform: translateY(0); }
+  50%  { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+
+/* 📗 借書按鈕：1 本 */
+.borrow-book-icon{
+  width: 80px;
+  height: 80px;
+
+  background-image: url("images/onebook.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+
+  display: inline-block;
+  vertical-align: middle;
+
+  animation: bookBreath 1.8s ease-in-out infinite;
+}
+
+/* 📚 借書按鈕：2 本（一定要比 1 本大） */
+.borrow-book-2{
+  width: 80px;          /*  放大 */
+  height: 72px;
+
+  background-image: url("images/twobook.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+
+  background-color: transparent;
+  box-shadow: none;
+  border-radius: 0;
+
+  display: inline-block;
+  vertical-align: middle;
+
+  animation: bookBreath 1.8s ease-in-out infinite;
+}
+
+.borrow-book-icon{
+  animation: bookBreath 1.8s ease-in-out infinite;
+}
+
+@keyframes bookBreath{
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* 📖 借書按鈕文字 */
+.borrow-text{
+  font-size: 36px;        /*  字變大（可調 24～30） */
+  font-weight: 500;       /* 稍微厚一點，小孩更好讀 */
+  line-height: 1;
+}
+
+.borrow-row{
+  display: flex;
+  justify-content: center;   /*  置中整排 */
+  gap: 20px;
+}
+
+.borrow-row .borrow-btn{
+  min-width: 220px;          /*  固定舒服寬度 */
+  padding: 18px 24px;
+  min-height: 72px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ✨ PNG 獎勵動畫容器 */
+.reward-anim{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transform: scale(1.6);
+}
+
+/*  星星 */
+.reward-star{
+  width: 56px;
+  height: 56px;
+  background-image: url("images/star.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+  animation: starPop 1.2s ease-out;
+
+  opacity: 0.85;   /*  新增這一行：降一點存在感 */
+}
+
+/* 🐛 / 🦋 主角尺寸（獎勵時） */
+.reward-anim .reward-badge{
+  width: 120px;        /*  主角放大 */
+  height: 120px;
+  margin: 0 10px;
+  animation: badgePop 1.1s ease-out;
+}
+
+/* ✨ 整體淡出 */
+@keyframes popFade{
+  0%   { opacity: 0; }
+  20%  { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+/*  星星放大 */
+@keyframes starPop{
+  0%   { transform: scale(0.4); opacity: 0; }
+  40%  { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* 🏅 徽章小跳 */
+@keyframes badgePop{
+  0%   { transform: scale(0.6); }
+  40%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* 📅 今天借書（橘色提示） */
+li.today{
+  border: 3px solid #ffb74d;
+  background: #fff8e1;
+  box-shadow: 0 0 0 4px rgba(255,183,77,0.25);
+}
+/* ===============================
+   ✨ 按鈕互動感（超重要）
+   =============================== */
+
+/* 滑過去：微微浮起 */
+button:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+}
+
+/* 按下去：真的「被按」 */
+button:active{
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+
+/* 📖 借書按鈕：點擊感加強 */
+.borrow-btn:active{
+  background: #4fa3e3;               /* 顏色稍微變深 */
+  filter: brightness(0.95);
+}
+.borrow-btn{
+  box-shadow:
+    0 10px 0 rgba(0,0,0,0.12),
+    0 14px 24px rgba(0,0,0,0.2);
+}
+
+.borrow-btn:active{
+  box-shadow:
+    0 4px 0 rgba(0,0,0,0.15),
+    0 6px 12px rgba(0,0,0,0.2);
+}
+/* 🧰 老師工具卡片：扁版 */
+.teacher-card{
+  padding: 20px 28px;   /*  原本是 28px → 上下縮 */
+}
+.teacher-toolbar{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;     /* 與標題距離縮小 */
+}
+.teacher-toolbar .btn-back{
+  background: #fff3e0;      /* 淡橘 */
+  color: #e65100;
+  font-weight: 500;
+}
+.teacher-actions{
+  display: flex;
+  gap: 12px;
+}
+
+.teacher-actions button{
+  background: #f5f5f5;
+  color: #333;
+}
+/* 🛠 老師工具右側按鈕（登記借書 / 老師管理） */
+.teacher-actions button{
+  background: #e3f2fd;              /* 淡藍底 */
+  color: #0d47a1;                   /* 深藍字 */
+  border: 2px solid #bbdefb;        /* 邊界更清楚 */
+  font-weight: 500;
+}
+
+/* 滑過去更像「可以點」 */
+.teacher-actions button:hover{
+  background: #bbdefb;
+}
+
+/* =========================
+   🧠 老師管理後台：對齊學生卡片寬度
+   ========================= */
+
+body.teacher-mode #pageTeacher .card{
+  max-width: 700px;        /*  與上方學生卡片對齊 */
+  padding: 18px 22px;      /* 高度還是扁的 */
+  border-radius: 26px;
+  margin: 16px auto;
+}
+
+/* 老師後台標題 */
+body.teacher-mode #pageTeacher h3{
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+/* 老師後台 input */
+body.teacher-mode #pageTeacher input{
+  font-size: 15px;
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+
+/* 老師後台按鈕 */
+body.teacher-mode #pageTeacher button{
+  font-size: 14px;
+  padding: 10px 16px;
+  margin: 4px;
+}
+
+/* 🫧 學生 popup 裡的書本，也要呼吸動畫 */
+#weeklyRecordsPopup .book-icon{
+  animation: bookBreath 1.8s ease-in-out infinite;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-nav">
+  <button onclick="goStudentPage()">📘 學生</button>
+  <button onclick="setMode('reward')">🏆 本週獎勵</button>
+  <button onclick="requirePin()">🔐 老師</button>
+</div>
+
+<h1>📚 今天一起看書吧 🌈</h1>
+<h2 id="today" style="color:#777;font-size:22px;"></h2>
+
+<!-- 🧒 學生頁 -->
+<div id="pageStudent">
+  <div class="card">
+    <h2>👧 學生模式</h2>
+    <p style="color:#666">
+      請點選自己的名字，查看本週借書紀錄 📚
+    </p>
+  </div>
+</div>
+
+<!-- 👩‍🏫 老師首頁（⚠️ 一定要在 pageStudent 外面） -->
+<div id="pageTeacherHome" style="display:none">
+  <div class="card teacher-card">
+
+    <h2>🔐 老師工具</h2>
+
+    <div class="teacher-toolbar">
+      <button class="btn-back" onclick="goStudentPage()">👶 回學生頁</button>
+
+      <div class="teacher-actions">
+        <button onclick="setMode('borrow')">📖 登記借書</button>
+        <button onclick="setMode('teacher')">🛠️ 老師管理</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="studentSelector">
+  <div class="card">
+    <h3>🧒👧 我們的班級</h3>
+    <input
+      id="searchStudent"
+      placeholder="🔍 搜尋學生姓名"
+      oninput="filterStudents()"
+    >
+    <div id="studentList" class="student-grid"></div>
+  </div>
+</div>
+
+<div id="mainCard" class="card" style="display:none">
+  <h2 id="studentName"></h2>
+
+  <!-- 🎒 本週借書 icon 牆（JS 需要） -->
+  <ul id="weeklyRecords" class="student-hide"></ul>
+
+  <div id="studentView">
+    <div id="allRecordSection">
+      <h3>📋 全部借書</h3>
+      <ul id="records"></ul>
+    </div>
+  </div>
+
+  <div id="teacherOnly" style="display:none">
+    <hr>
+    <input id="renameInput" placeholder="新名字">
+    <button onclick="renameStudent()">改名</button>
+    <button class="warn-btn" onclick="deleteStudent()">刪除</button>
+  </div>
+</div>
+
+<div id="pageBorrow" class="card" style="display:none">
+  <div class="borrow-row">
+    <button class="borrow-btn" onclick="borrowBook(1)">
+      <span class="borrow-book-icon"></span>
+      <span class="borrow-text">+1 本</span>
+    </button>
+
+    <button class="borrow-btn" onclick="borrowBook(2)">
+      <span class="borrow-book-2"></span>
+      <span class="borrow-text">+2 本</span>
+    </button>
+  </div>
+</div>
+
+<!-- 🎁 本週閱讀獎勵（獨立頁面） -->
+<div id="pageReward" class="card" style="display:none">
+  <h2>🎁 本週閱讀獎勵名單</h2>
+  <div id="rewardWeekRange" class="week-note"></div>
+  <div id="rewardList" style="font-size:26px;line-height:1.8"></div>
+</div>
+
+<div id="pageTeacher" style="display:none">
+
+  <h2 style="margin:16px 0">🛠️ 老師管理後台</h2>
+
+  <!-- 👧 學生資料管理 -->
+  <div class="card">
+    <h3>👧 學生資料管理</h3>
+
+    <input id="newStudent" placeholder="學生姓名">
+    <button class="add-btn" onclick="addStudent()">新增學生</button>
+
+    <hr>
+
+    <input type="file" id="importStudentCSV" accept=".csv">
+    <button onclick="importStudentCSV()">📥 匯入學生名單（CSV）</button>
+
+    <p style="font-size:13px;color:#888">
+      📄 Excel 請另存為 CSV（第一欄為標題"學生姓名"）
+    </p>
+  </div>
+  
+
+  <!-- 📊 統計 -->
+  <div class="card">
+    <h3>📊 每週借書統計</h3>
+
+    <div id="teacherWeekRange" class="week-note"></div>
+
+    <div id="dataStatus" class="week-note"></div>
+
+    <button onclick="renderThisWeekReport()">顯示本週統計</button>
+
+    <div id="weeklyReport" style="margin-top:16px"></div>
+  </div>
+
+<!-- 🔐 老師 PIN 設定 -->
+<div class="card">
+  <h3>🔐 老師 PIN 設定</h3>
+
+  <p style="font-size:14px;color:#666">
+    設定新的老師進入 PIN（建議 4 碼數字）
+  </p>
+
+  <input
+    id="newTeacherPin"
+    type="password"
+    placeholder="輸入新的 PIN（例如 1234）"
+    style="font-size:18px;text-align:center"
+  >
+
+  <br>
+
+  <button onclick="updateTeacherPin()">💾 儲存新 PIN</button>
+
+  <div
+    id="pinUpdateMsg"
+    style="margin-top:8px;font-size:14px;color:#4caf50;display:none"
+  >
+    ✅ PIN 已更新
+  </div>
+</div>
+
+  <!-- 📦 資料匯出 / 備份 -->
+  <div class="card">
+    <h3>📦 資料匯出 / 備份</h3>
+
+    <input type="date" id="csvStartDate">
+    到
+    <input type="date" id="csvEndDate"><br><br>
+
+    <button onclick="exportCSV()">📤 匯出 CSV</button>
+
+    <hr style="margin:16px 0">
+
+    <button onclick="exportJSON()">📦 匯出 JSON</button><br><br>
+
+    <input type="file" id="importFile" accept=".json">
+    <button onclick="importJSON()">📥 匯入 JSON</button>
+
+    <div style="margin:12px 0;font-size:13px;color:#999;">
+      ℹ️ 資料儲存在本機電腦（本瀏覽器），可用 JSON 匯出備份
+    </div>
+
+    <div id="backupInfo"
+     style="margin-top:6px;font-size:13px;color:#666;">
+    </div>
+
+    <div id="backupReminder"
+        style="margin-top:10px;font-size:14px;color:#ff7043;display:none;">
+      ⚠️ 建議定期匯出 JSON 備份（換電腦前一定要備份）
+    </div>
+
+    <hr style="margin:16px 0">
+    
+    <!-- 🎓 學期結算 -->
+    <button class="btn-safe" onclick="semesterReset()">
+      🎓 學期結算
+    </button>
+    <div class="btn-desc">
+      ✔ 保留學生名單<br>
+      ✔ 清空所有借書紀錄<br>
+      👉 適合「同一班級，換新學期」
+    </div>
+
+    <hr style="margin:18px 0">
+
+    <!-- 🧹 重置班級 -->
+    <button class="btn-danger" onclick="resetAllStudents()">
+      🧹 重置班級
+    </button>
+    <div class="btn-desc">
+      ❌ 刪除所有學生<br>
+      ❌ 刪除所有借書紀錄<br>
+      ⚠️ 適合「換新班級 / 新學年」
+    </div>
+  </div>  
+</div>
+
+<div id="buddy">
+  <div id="buddy-text">一起看書吧！</div>
+</div>
+
+<div class="reward" id="reward">
+  <div class="reward-box">
+    <div class="reward-text"></div>
+  </div>
+</div>
+
+<script>
+//Global State（系統狀態）
+let students = JSON.parse(localStorage.getItem("students")) || {};  //全班資料
+let current = null;                                                 //目前選到學生
+let currentMode = localStorage.getItem("mode") || "student";        //系統目前模式
+let teacherTimer = null;                                            //老師自動返回計時器
+let TEACHER_PIN = localStorage.getItem("teacherPin") || "0000";     //老師驗證密碼
+
+// Config（系統設定）
+const TEACHER_TIMEOUT = 10 * 60 * 1000; //10 分鐘自動回學生模式
+
+// DOM References（畫面元件）
+const mainCard = document.getElementById("mainCard");
+const studentView = document.getElementById("studentView");
+const teacherOnly = document.getElementById("teacherOnly");
+const pageBorrow = document.getElementById("pageBorrow");
+const pageReward = document.getElementById("pageReward");
+const pageTeacher = document.getElementById("pageTeacher");
+const pageStudent = document.getElementById("pageStudent");
+const pageTeacherHome = document.getElementById("pageTeacherHome");
+const buddyText = document.getElementById("buddy-text");
+const studentSelector = document.getElementById("studentSelector");
+const weeklyRecords = document.getElementById("weeklyRecords");
+const records = document.getElementById("records");
+const allRecordSection = document.getElementById("allRecordSection");
+
+/* UI Component：Buddy;Buddy 元件（LeopardRead / 未來可換角色） */
+const Buddy = {
+  el: document.getElementById("buddy"),
+
+  character: "LeopardRead",
+
+  setCharacter(name){
+    this.character = name;
+    this.el.style.setProperty(
+      "--buddy-img",
+      `url("images/${name}.png")`
+    );
+  },
+
+  clear(){
+    this.el.classList.remove("nod","happy","super","glow");
+  },
+
+  nod(){
+    this.clear();
+    this.el.classList.add("nod");
+    setTimeout(()=>this.el.classList.remove("nod"),700);
+  },
+
+  happy(){
+    this.clear();
+    this.el.classList.add("happy");
+    setTimeout(()=>this.el.classList.remove("happy"),600);
+  },
+
+  super(){
+    this.clear();
+    this.el.classList.add("super","glow");
+    setTimeout(()=>{
+      this.el.classList.remove("super","glow");
+    },1500);
+  }
+};
+
+//Mode Control（系統流程）控制現在系統在做什麼
+function setMode(mode){
+  
+  //預設先關掉頒獎模式
+  document.body.classList.remove("award-mode");
+  
+  //只要不是老師專用功能，就關掉老師工具首頁
+  if(mode !== "teacher" && mode !== "borrow"){
+    pageTeacherHome.style.display = "none";
+  }
+
+  currentMode = mode;
+
+  //全部先關 再加上只需要開的畫面
+  pageStudent.style.display = "none";   //關掉學生模式卡片
+  mainCard.style.display = "none";
+  studentView.style.display = "none";
+  teacherOnly.style.display = "none";
+  pageBorrow.style.display = "none";
+  pageTeacher.style.display = "none";
+  pageReward.style.display = "none";
+  pageTeacherHome.style.display = "none"; //統一關老師首頁
+  weeklyRecords.style.display = "none";
+
+  studentSelector.style.display = "block";
+
+  //老師模式操作時，延長自動返回時間
+  if(currentMode === "teacher" && teacherTimer){
+    clearTimeout(teacherTimer);
+    teacherTimer = setTimeout(autoBackToStudent, TEACHER_TIMEOUT);
+  }
+
+  //學生模式
+  if(mode === "student"){
+
+    //只記住學生模式（重整安全入口）
+    localStorage.setItem("mode", "student");
+
+    //顯示學生畫面
+    pageStudent.style.display = "block";
+    studentSelector.style.display = "block";
+
+    //隱藏其他功能
+    mainCard.style.display = "none";
+    teacherOnly.style.display = "none";
+    pageBorrow.style.display = "none";
+
+    //學生模式允許「沒選學生」
+    return;
+  }
+
+  //🚫 其他模式（borrow / teacher）一定要有學生
+  if(!current && mode === "borrow") return;
+
+  //📖 登記借書
+  if(mode === "borrow"){
+    pageTeacherHome.style.display = "block"; //登記借書也要顯示老師工具列
+
+    mainCard.style.display = "block";
+    studentView.style.display = "block";
+    pageBorrow.style.display = "block";
+    records.style.display = "block";
+    allRecordSection.style.display = "block";
+  }
+
+  //🎁 本週獎勵
+  if(mode === "reward"){
+    document.body.classList.add("award-mode");   //新增
+
+    Buddy.happy();   //🐆 主持人登場
+
+    pageStudent.style.display = "none";   //關掉學生說明卡
+    studentSelector.style.display = "none";
+    pageTeacherHome.style.display = "none";
+    pageReward.style.display = "block";
+    renderWeeklyRewardList();
+  }
+
+  //🛠️ 老師管理
+  if(mode === "teacher"){
+    pageTeacherHome.style.display = "block"; //顯示老師工具列
+    studentSelector.style.display = "block"; //確保班級表出現
+
+    mainCard.style.display = "block";
+    teacherOnly.style.display = "block";
+    pageTeacher.style.display = "block";
+
+    const reminder = document.getElementById("backupReminder");
+    if(reminder){
+      reminder.style.display = checkBackupReminder() ? "block" : "none";
+    }
+
+    updateBackupInfo(); //顯示上次備份時間
+  }
+}
+
+let pendingMode = null; //暫存「想進入的功能」
+
+// Mode Control（系統流程）
+function exitTeacherMode(){
+  //清掉所有老師專屬狀態
+  document.body.classList.remove("teacher-mode");
+
+  //關閉倒數條
+  const bar = document.getElementById("teacherTimerBar");
+  if(bar) bar.style.display = "none";
+
+  //停止倒數 interval
+  if(teacherCountdown){
+    clearInterval(teacherCountdown);
+    teacherCountdown = null;
+  }
+
+  //停止自動返回 timer
+  if(teacherTimer){
+    clearTimeout(teacherTimer);
+    teacherTimer = null;
+  }
+}
+
+function autoBackToStudent(){
+  exitTeacherMode();   //核心
+
+  pageTeacherHome.style.display = "none";
+  pageStudent.style.display = "block";
+
+  setMode("student");
+}
+
+let teacherCountdown = null;
+
+function startTeacherCountdown(){
+  const bar  = document.getElementById("teacherTimerBar");
+  const text = document.getElementById("teacherTimerText");
+
+  let remain = TEACHER_TIMEOUT / 1000;
+  bar.style.display = "block";
+
+  function tick(){
+    const m = Math.floor(remain / 60);
+    const s = remain % 60;
+    text.innerText =
+      String(m).padStart(2,"0") + ":" +
+      String(s).padStart(2,"0");
+
+    if(remain <= 0){
+      clearInterval(teacherCountdown);
+      bar.style.display = "none";
+      return;
+    }
+    remain--;
+  }
+
+  tick();
+  teacherCountdown = setInterval(tick, 1000);
+}
+
+function closePinPopup(){
+  document.getElementById("pinPopup").style.display = "none";
+  pendingMode = null;
+}
+
+function checkPin(){
+  const input = document.getElementById("pinInput").value;
+
+  if(input === TEACHER_PIN){
+    document.getElementById("pinPopup").style.display = "none";
+    document.body.classList.add("teacher-mode");
+
+    //關掉獎勵頁
+    pageReward.style.display = "none";
+
+    startTeacherCountdown();
+
+    if(teacherTimer) clearTimeout(teacherTimer);
+    teacherTimer = setTimeout(autoBackToStudent, TEACHER_TIMEOUT);
+
+    //✅ 唯一入口：一定走 setMode
+    setMode("teacher");
+
+  }else{
+    alert("❌ PIN 錯誤，請再試一次");
+  }
+}
+
+//強制回到「安全的學生模式」( Mode Control（系統流程）)
+function goStudentPage(){
+  exitTeacherMode();   
+  setMode("student");
+}
+
+function save(){ localStorage.setItem("students",JSON.stringify(students)); }
+
+document.getElementById("today").innerText =
+  "📅 今天是 " + new Date().toLocaleDateString("zh-TW", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    weekday: "long"
+  });
+
+//把students資料，畫成畫面上的學生按鈕 (學生是動態資料，會新增/刪改)(Rendering（畫面更新）)
+function renderStudents(){
+  studentList.innerHTML = "";
+  Object.keys(students).forEach(n=>{
+    const b = document.createElement("button");
+    b.className = "student-btn";
+
+    b.innerHTML = `
+      <span class="student-avatar"></span>
+      <span>${n}</span>
+    `;
+
+    b.onclick = ()=>selectStudent(n);
+    studentList.appendChild(b);
+  });
+}
+
+//搜尋學生名字(即時)
+function filterStudents(){
+  const keyword = document.getElementById("searchStudent").value.trim();
+
+  studentList.innerHTML = "";
+
+  Object.keys(students).forEach(name=>{
+    if(name.includes(keyword)){
+      const b = document.createElement("button");
+      b.className = "student-btn";
+      b.innerHTML = `
+        <span class="student-avatar"></span>
+        <span>${name}</span>
+      `;
+
+      b.onclick = ()=>selectStudent(name);
+      studentList.appendChild(b);
+    }
+  });
+}
+
+//學生名字顯示，都只用它，學生頭像 HTML 函式
+function studentAvatarHTML(name){
+  return `
+    <span class="student-avatar"></span>
+    <span>${name}</span>
+  `;
+}
+
+//📘 借書本數 → 書本 PNG HTML
+function bookIconsHTML(count){
+  if(count <= 0) return "—";
+
+  let html = "";
+  for(let i = 0; i < count; i++){
+    html += `<span class="book-icon"></span>`;
+  }
+  return html;
+}
+
+//🏆 本週獎勵圖示（取代 🐰 🦁 👑）
+function rewardBadgeHTML(weeklyCount){
+  let img = "";
+
+  if(weeklyCount >= 8){
+    img = "butterfly-crown.png";      //👑 戴皇冠蝴蝶
+  }else if(weeklyCount >= 5){
+    img = "caterpillar-book.png";     //📘 拿書毛毛蟲
+  }else if(weeklyCount >= 1){
+    img = "caterpillar.png";          //🐛 毛毛蟲
+  }else{
+    img = "seedling.png";             //🌱 小樹苗（0 本）
+  }
+
+  return `
+    <span class="reward-badge"
+      style="background-image:url('images/${img}')">
+    </span>
+  `;
+}
+
+//🏅 文字 + 圖像 的獎勵說明
+function rewardTextHTML(weeklyCount, name){
+
+  const badge = rewardBadgeHTML(weeklyCount);
+
+  //🌟 有借書才播動畫
+  if(weeklyCount >= 1){
+    return `
+      <div class="reward-anim">
+        <div class="reward-star"></div>
+        ${badge}
+        <div class="reward-star"></div>
+      </div>
+
+      <div style="margin-top:16px;font-size:28px;">
+        ${
+          weeklyCount >= 8
+            ? `${name} 是本週閱讀小國王`
+            : weeklyCount >= 5
+              ? `${name} 表現得很棒`
+              : `${name} 好努力`
+        }
+      </div>
+    `;
+  }
+
+  //🌱 0 本（不播動畫）
+  return `
+    <div style="font-size:24px;">
+      加油！再借一本到囉
+    </div>
+  `;
+}
+
+//🔐 開機資料檢查（安心用）
+window.addEventListener("load", () => {
+  const saved = localStorage.getItem("students");
+  if(saved){
+    console.log("✅ 已載入學生資料");
+  }else{
+    console.log("ℹ️ 尚無儲存資料，從空白開始");
+  }
+
+  //PIN 輸入框：Enter 直接驗證（一定成功）
+  const pinInput = document.getElementById("pinInput");
+  if(pinInput){
+    pinInput.addEventListener("keyup", (e)=>{
+      if(e.key === "Enter"){
+        checkPin();
+      }
+    });
+  }
+});
+
+//選中某位學生，並根據目前模式做不同事
+function selectStudent(n){
+  current = n;
+
+  //主畫面學生名稱
+  studentName.innerHTML = studentAvatarHTML(n);
+
+  //彈窗用學生名稱
+  const popupName = document.getElementById("popupStudentName");
+  if(popupName){
+    popupName.innerHTML = studentAvatarHTML(n);
+  }
+
+  //只更新資料，不動模式、不重設畫面
+  updateUI();
+
+  //🧒 學生模式：開本週借書彈窗
+  if(currentMode === "student"){
+    openWeeklyPopup();
+    return;
+  }
+
+  //📖 登記借書模式：自動捲到 +1 / +2
+  if(currentMode === "borrow"){
+    setTimeout(() => {
+      pageBorrow.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    }, 100);
+  }
+}
+
+//Data Operations（業務邏輯）
+function addStudent(){
+  const n=newStudent.value.trim();
+  if(!n||students[n])return;
+  students[n]={count:0,records:[]};
+  save();renderStudents();
+  newStudent.value="";
+}
+
+//借書邏輯
+function borrowBook(addCount){
+  if(!current){
+    alert("請先選學生");
+    return;
+  }
+
+  const todayCount  = getTodayCount(current);
+  const weeklyCount = getWeeklyCount(current);
+
+  //🚫 限制 1：一天最多 2 本
+  if(todayCount + addCount > 2){
+    alert("⚠️ 一天最多只能借 2 本書喔！");
+    return;
+  }
+
+  //🚫 限制 2：一週最多 8 本
+  if(weeklyCount + addCount > 8){
+    alert("⚠️ 本週最多只能借 8 本書！");
+    return;
+  }
+
+  /* ====== 通過檢查，才真的開始借書 ====== */
+
+  const prevWeekly = weeklyCount;
+
+  students[current].count += addCount;
+
+  students[current].records.unshift({
+    date: new Date().toISOString().slice(0,10),
+    num: addCount
+  });
+
+  save();
+  updateUI();
+  updateDataStatus();
+
+  const newWeekly = prevWeekly + addCount;
+
+  updateRewardText(newWeekly);
+  reward.style.display = "flex";
+  playBuddyReaction(prevWeekly, newWeekly);
+}
+
+function updateRewardText(weeklyCount){
+
+  //🎁 中央獎勵文字（文字 + 圖像）
+  reward.querySelector(".reward-text").innerHTML =
+    rewardTextHTML(weeklyCount, current);
+
+  //🐆 右下角小助手說話（保留文字即可，這裡不用圖片）
+  buddyText.innerText =
+    weeklyCount >= 8 ? `哇！${current} 是本週閱讀小國王！` :
+    weeklyCount >= 5 ? `太厲害了 ${current}！繼續加油！` :
+    weeklyCount >= 1 ? `好棒喔 ${current}！為你拍拍手！` :
+                       `加油 ${current}！我們一起看書 📖`;
+}
+
+  //算「今天已借幾本」(Calculations（計算）)
+function getTodayCount(studentName){
+  const today = new Date().toISOString().slice(0,10);
+  let total = 0;
+
+  students[studentName].records.forEach(r=>{
+    if(r.date === today){
+      total += r.num;
+    }
+  });
+
+  return total;
+}
+
+//刪除單筆借書紀錄(並且同步修正count，總計才會正確)(Data Operations（業務邏輯）)
+function deleteRecord(studentName, record){
+  if(!confirm(`確定要刪除 ${record.date} 的 ${record.num} 本借書紀錄嗎？`)){
+    return;
+  }
+
+  //從 records 移除該筆
+  students[studentName].records =
+    students[studentName].records.filter(r => r !== record);
+
+  //同步修正累計 count
+  students[studentName].count -= record.num;
+  if(students[studentName].count < 0){
+    students[studentName].count = 0;
+  }
+
+  save();
+  updateUI();
+  updateDataStatus();
+
+  const newWeekly = getWeeklyCount(studentName);
+  updateRewardText(newWeekly);
+
+  alert("✅ 已刪除借書紀錄");
+}
+
+//根據借書結果，播放不同反應
+function playBuddyReaction(prevCount, newCount){
+
+  //📚 借 1 本 → 微微點頭
+  if(newCount === prevCount + 1){
+    Buddy.nod();
+  }
+
+  //📚 借滿 8 本 → 超開心
+  else if(newCount >= 8){
+    Buddy.super();
+  }
+
+  //其他 → 普通開心
+  else{
+    Buddy.happy();
+  }
+
+  //🎁 獎勵畫面
+  setTimeout(()=>reward.style.display="none",2500);
+  //🐆 小助手晚一點再說話
+  setTimeout(()=>buddyText.innerText="一起看書吧！",3800);
+}
+
+// Rendering（畫面更新）
+function updateUI(){
+  if(!current || !students[current]) return;
+  records.innerHTML = "";
+  weeklyRecords.innerHTML = "";
+
+  const monday = getMonday(); //本週一 (YYYY-MM-DD)
+
+  students[current].records.forEach(r=>{
+    //✅ 只處理「本週的紀錄」
+    if(r.date < monday) return;
+
+    /* ---------- 下方：本週每日紀錄 ---------- */
+    const li = document.createElement("li");
+
+    li.innerHTML = `
+      <span>${r.date} ｜ ${bookIconsHTML(r.num)}</span>
+    `;
+    //今天橘框
+    const today = new Date().toISOString().slice(0,10);
+    if(r.date === today){
+      li.classList.add("today");
+    }
+
+    //只有「登記借書模式」才顯示刪除
+    if(currentMode === "borrow"){
+      const del = document.createElement("button");
+      del.innerText = "❌";
+      del.style.marginLeft = "72px";    //拉開距離
+      del.style.fontSize = "18px";
+      del.style.background = "transparent";
+      del.style.border = "none";
+      del.style.cursor = "pointer";
+
+      del.onclick = ()=>{
+        deleteRecord(current, r);
+      };
+
+      li.appendChild(del);
+    }
+
+    records.appendChild(li);
+
+    /* ---------- 上方：本週 icon ---------- */
+    const li2 = document.createElement("li");
+    li2.innerHTML = bookIconsHTML(r.num);
+    weeklyRecords.appendChild(li2);
+  });
+  
+  //最後再同步一次給彈窗
+  if(weeklyRecordsPopup){
+    weeklyRecordsPopup.innerHTML = weeklyRecords.innerHTML;
+  }
+
+  updateWeekRange();
+}
+
+//✅ 每週固定：星期一 ～ 星期日（星期日算同一週）(Calculations（計算）)
+function getMonday(){
+  const d = new Date();
+  const day = d.getDay(); //0=日, 1=一, ..., 6=六
+  const diff = day === 0 ? -6 : 1 - day;
+  d.setDate(d.getDate() + diff);
+  return d.toISOString().slice(0,10);
+}
+
+//算「本週總借書」(不直接用count是因為只需要本週) (Calculations（計算）)
+function getWeeklyCount(studentName){
+  const monday = getMonday();
+  let total = 0;
+
+  students[studentName].records.forEach(r=>{
+    if(r.date >= monday){
+      total += r.num;
+    }
+  });
+
+  return total;
+}
+
+function updateWeekRange(){
+  const mondayStr = getMonday(); //YYYY-MM-DD
+  const monday = new Date(mondayStr);
+
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+
+  const weekNames = ["日","一","二","三","四","五","六"];
+
+  function format(d){
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2,"0");
+    const day = String(d.getDate()).padStart(2,"0");
+    const w = weekNames[d.getDay()];
+    return `${y}/${m}/${day}(${w})`;
+  }
+
+  //🔹主畫面用
+  const el = document.getElementById("weekRange");
+  if(el){
+    el.innerText = `${format(monday)} ～ ${format(sunday)}`;
+  }
+
+  //🔹獎勵頁用
+  const elReward = document.getElementById("rewardWeekRange");
+  if(elReward){
+    elReward.innerText = `📅 ${format(monday)} ～ ${format(sunday)}`;
+  }
+
+  //【你只需要新增的就是這一段】
+  const popupEl = document.getElementById("popupWeekRange");
+  if(popupEl){
+    popupEl.innerText = `${format(monday)} ～ ${format(sunday)}`;
+  }
+}
+
+//✅ 老師管理：本週借書統計（固定 星期一～星期日）
+function renderThisWeekReport(){
+  const start = getMonday();
+
+  const monday = new Date(start);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  const end = sunday.toISOString().slice(0,10);
+
+  const studentTotal = Object.keys(students).length; //新增
+
+  const list = [];
+
+  for(const name in students){
+    let weeklyCount = 0;
+    students[name].records.forEach(r=>{
+      if(r.date >= start && r.date <= end){
+        weeklyCount += r.num;
+      }
+    });
+    list.push({ name, weeklyCount });
+  }
+
+  list.sort((a,b)=>b.weeklyCount - a.weeklyCount);
+
+  let html = `
+    <div class="week-note">
+      📅 本週：${start} ～ ${end}
+    </div>
+
+    <div class="week-note" style="margin-bottom:12px">
+      👧👦 學生總人數：<b>${studentTotal}</b> 人
+    </div>
+
+    <table style="width:100%;border-collapse:collapse;font-size:18px;">
+      <thead>
+        <tr style="background:#f5f5f5">
+          <th>學生</th>
+          <th>本週借書</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  list.forEach(item=>{
+    html += `
+      <tr style="text-align:center">
+        <td>${item.name}</td>
+        <td>${item.weeklyCount}</td>
+      </tr>
+    `;
+  });
+
+  html += `
+      </tbody>
+    </table>
+  `;
+
+  weeklyReport.innerHTML = html;
+}
+
+//✅ 本週獎勵清單（依借書數排序）(Rendering（畫面更新）)
+function renderWeeklyRewardList(){
+  const box = document.getElementById("rewardList");
+  box.innerHTML = "";
+
+  const monday = getMonday();
+
+  const list = Object.keys(students).map(name=>{
+    let weeklyCount = 0;
+
+    students[name].records.forEach(r=>{
+      if(r.date >= monday){
+        weeklyCount += r.num;
+      }
+    });
+
+    return { name, weeklyCount };
+  });
+
+  list.sort((a,b)=>b.weeklyCount - a.weeklyCount);
+
+  list.forEach(item=>{
+    const badgeHTML = rewardBadgeHTML(item.weeklyCount);
+
+    const icons = bookIconsHTML(Math.min(item.weeklyCount, 8));
+
+    const row = document.createElement("div");
+    row.innerHTML = `
+      ${studentAvatarHTML(item.name)}
+      <span style="margin-left:8px">${icons || "—"}</span>
+      <span style="margin-left:32px">${badgeHTML}</span>
+    </div>
+    `;
+
+    box.appendChild(row);
+  });
+}
+
+function openWeeklyPopup(){
+  const popup = document.getElementById("weeklyPopup");
+  const list  = document.getElementById("weeklyRecordsPopup");
+
+  if(!popup || !list) return;
+
+  list.innerHTML = "";
+
+  const monday = getMonday();
+  let total = 0;
+
+  //只算「本週總借書本數」
+  students[current].records.forEach(r=>{
+    if(r.date >= monday){
+      total += r.num;
+    }
+  });
+
+  //只放一個 li，裡面全是 icon
+  const li = document.createElement("li");
+  li.style.display = "flex";
+  li.style.justifyContent = "center";
+  li.style.gap = "16px";
+  li.style.background = "none";
+  li.style.fontSize = "56px";
+
+  li.innerHTML = bookIconsHTML(total);
+
+  list.appendChild(li);
+
+  popup.style.display = "flex";
+}
+
+function closeWeeklyPopup(){
+  document.getElementById("weeklyPopup").style.display = "none";
+}
+
+// Import / Export / Backup
+function exportJSON(){
+  if(!students || Object.keys(students).length === 0){
+    alert("目前沒有任何學生資料可以匯出");
+    return;
+  }
+
+  const data = JSON.stringify(students, null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "students_backup.json";
+  a.click();
+  localStorage.setItem("lastBackupTime", Date.now());
+  updateBackupInfo();
+}
+
+//Import / Export / Backup
+function importJSON(){
+  const fileInput = document.getElementById("importFile");
+
+  //防呆 1：沒選檔
+  if(!fileInput.files.length){
+    alert("請先選擇要匯入的 JSON 檔案");
+    return;
+  }
+
+  //防呆 2：再次確認（避免誤覆蓋）
+  if(!confirm("⚠️ 匯入會『覆蓋目前所有學生資料』，確定要繼續嗎？")){
+    return;
+  }
+
+  const file = fileInput.files[0];
+
+  //防呆 3：副檔名檢查
+  if(!file.name.endsWith(".json")){
+    alert("請選擇 JSON 格式的檔案");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e){
+    try{
+      const data = JSON.parse(e.target.result);
+
+      //防呆 4：基本結構驗證
+      if(typeof data !== "object" || Array.isArray(data)){
+        throw new Error("資料結構錯誤");
+      }
+
+      //防呆 5：檢查每個學生格式
+      for(const name in data){
+        if(
+          typeof data[name] !== "object" ||
+          typeof data[name].count !== "number" ||
+          !Array.isArray(data[name].records)
+        ){
+          throw new Error("學生資料格式不正確");
+        }
+      }
+
+      //✅ 通過驗證，正式覆蓋
+      students = data;
+      save();
+      renderStudents();
+
+      fileInput.value = "";
+      alert("✅ 匯入完成！學生資料已更新");
+
+    }catch(err){
+      alert("❌ 匯入失敗：JSON 格式錯誤或資料不相容");
+    }
+  };
+
+  reader.readAsText(file);
+}
+
+//Import / Export / Backup
+function exportCSV(){
+  if(!students || Object.keys(students).length === 0){
+    alert("目前沒有任何資料可以匯出");
+    return;
+  }
+
+  const start = document.getElementById("csvStartDate").value;
+  const end   = document.getElementById("csvEndDate").value;
+
+  let rows = [
+    ["學生","日期","借書本數","累計本數"]
+  ];
+
+  for(const name in students){
+    const total = students[name].count || 0;
+
+    students[name].records.forEach(r=>{
+      //若有選日期，進行區間過濾
+      if(start && r.date < start) return;
+      if(end && r.date > end) return;
+
+      rows.push([
+        name,
+        r.date,
+        r.num,
+        total
+      ]);
+    });
+  }
+
+  if(rows.length === 1){
+    alert("選定的時間區間內沒有資料");
+    return;
+  }
+
+  const csvContent = rows.map(r => r.join(",")).join("\n");
+  const blob = new Blob(
+    ["\uFEFF" + csvContent],
+    { type: "text/csv;charset=utf-8;" }
+  );
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "借書紀錄.csv";
+  a.click();
+}
+
+//Data Operations（業務邏輯）
+function renameStudent(){
+  if(!current){
+    alert("請先選擇要管理的學生");
+    return;
+  }
+
+  const input = document.getElementById("renameInput");
+  if(!input){
+    alert("找不到改名輸入框");
+    return;
+  }
+
+  const newName = input.value.trim();
+  if(!newName){
+    alert("請輸入新名字");
+    return;
+  }
+
+  if(students[newName]){
+    alert("這個名字已經存在了");
+    return;
+  }
+
+  students[newName] = students[current];
+  delete students[current];
+  current = newName;
+
+  save();
+  renderStudents();
+  selectStudent(newName);
+}
+
+function deleteStudent(){
+  if(!current){
+    alert("請先選擇要刪除的學生");
+    return;
+  }
+
+  if(!confirm(`確定要刪除「${current}」嗎？`)) return;
+
+  delete students[current];
+  current = null;
+
+  save();
+  renderStudents();
+
+  const mainCard = document.getElementById("mainCard");
+  if(mainCard) mainCard.style.display = "none";
+
+  const teacherOnly = document.getElementById("teacherOnly");
+  if(teacherOnly) teacherOnly.style.display = "none";
+}
+
+renderStudents();
+
+//【關鍵安全機制】【初始化只跑一次】
+currentMode = localStorage.getItem("mode") || "student";
+setMode(currentMode);
+
+//設定目前吉祥物
+Buddy.setCharacter("LeopardRead");
+
+function renderClassRewards(){
+  const box = document.getElementById("classRewardList");
+  if(!box) return;
+
+  const monday = getMonday();
+  let html = "";
+
+  for(const name in students){
+    let weeklyCount = 0;
+
+    students[name].records.forEach(r=>{
+      if(r.date >= monday){
+        weeklyCount += r.num;
+      }
+    });
+
+    const books = bookIconsHTML(Math.min(weeklyCount,8));
+
+    html += `
+      <div style="display:flex;align-items:center;gap:8px;">
+        ${studentAvatarHTML(name)}
+        <span>${books}</span>
+        ${rewardBadgeHTML(weeklyCount)}
+      </div>
+    `;
+  }
+
+  box.innerHTML = html || "目前沒有資料";
+}
+
+function updateDataStatus(){
+  const studentCount = Object.keys(students).length;
+  let recordCount = 0;
+
+  for(const name in students){
+    recordCount += students[name].records.length;
+  }
+
+  const el = document.getElementById("dataStatus");
+  if(el){
+    el.innerText = `📦 目前資料：${studentCount} 位學生，共 ${recordCount} 筆借書紀錄`;
+  }
+}
+
+function updateTeacherPin(){
+  const input = document.getElementById("newTeacherPin");
+  const msg   = document.getElementById("pinUpdateMsg");
+
+  if(!input) return;
+
+  const newPin = input.value.trim();
+
+  //防呆 1：空值
+  if(!newPin){
+    alert("請輸入新的 PIN");
+    return;
+  }
+
+  //防呆 2：建議只允許 4 位數字（你可放寬）
+  if(!/^\d{4}$/.test(newPin)){
+    alert("PIN 必須是 4 位數字");
+    return;
+  }
+
+  //儲存
+  localStorage.setItem("teacherPin", newPin);
+  TEACHER_PIN = newPin;
+
+  //UI 回饋
+  input.value = "";
+  msg.style.display = "block";
+
+  setTimeout(()=>{
+    msg.style.display = "none";
+  }, 2000);
+}
+
+function requirePin(){
+  //記住想進入老師模式
+  pendingMode = "teacher";
+
+  //清空輸入框
+  const input = document.getElementById("pinInput");
+  if(input) input.value = "";
+
+  //顯示 PIN 彈窗
+  document.getElementById("pinPopup").style.display = "flex";
+
+  //關鍵：讓游標直接進 PIN 輸入框
+  setTimeout(() => {
+    input.focus();
+  }, 0);
+}
+
+function checkBackupReminder(){
+  const last = localStorage.getItem("lastBackupTime");
+  if(!last) return true; //從沒備份過 → 要提醒
+
+  const days = (Date.now() - Number(last)) / (1000*60*60*24);
+  return days >= 7; //超過 7 天 → 提醒
+}
+
+function updateBackupInfo(){
+  const el = document.getElementById("backupInfo");
+  if(!el) return;
+
+  const last = localStorage.getItem("lastBackupTime");
+
+  if(!last){
+    el.innerText = "🕒 尚未進行過備份";
+    return;
+  }
+
+  const d = new Date(Number(last));
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+
+  el.innerText = `🕒 上次備份時間：${y}/${m}/${day}`;
+}
+
+//一次匯入學生姓名(csv)
+function importStudentCSV(){
+  const fileInput = document.getElementById("importStudentCSV");
+
+  if(!fileInput.files.length){
+    alert("請先選擇 CSV 檔案");
+    return;
+  }
+
+  const file = fileInput.files[0];
+
+  if(!file.name.endsWith(".csv")){
+    alert("請選擇 CSV 檔案");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e){
+    const text = e.target.result;
+
+    const lines = text
+      .split("\n")
+      .map(l => l.trim())
+      .filter(l => l); // 去空行
+
+    let added = 0;
+
+    lines.forEach((name, index) => {
+      // 跳過標題列
+      if(index === 0 && name.includes("學生")) return;
+
+      if(!students[name]){
+        students[name] = {
+          count: 0,
+          records: []
+        };
+        added++;
+      }
+    });
+
+    save();
+    renderStudents();
+
+    alert(`✅ 已匯入 ${added} 位學生`);
+    fileInput.value = "";
+  };
+
+  reader.readAsText(file, "utf-8");
+}
+
+//安全重置資料
+function semesterReset(){
+
+  //① 第一次確認
+  if(!confirm("🎓 這是『學期結算』操作。\n\n系統會先幫你備份，再清空借書紀錄。\n\n確定要繼續嗎？")){
+    return;
+  }
+
+  //② 自動備份（JSON）
+  const data = JSON.stringify(students, null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const a = document.createElement("a");
+
+  const today = new Date().toISOString().slice(0,10);
+  a.href = URL.createObjectURL(blob);
+  a.download = `學期結算備份_${today}.json`;
+  a.click();
+
+  //記錄備份時間
+  localStorage.setItem("lastBackupTime", Date.now());
+  updateBackupInfo();
+
+  //③ 第二次確認（真的要清）
+  if(!confirm("✅ 已完成備份。\n\n接下來會『清空所有借書紀錄』，學生名單會保留。\n\n確定執行學期結算嗎？")){
+    return;
+  }
+
+  //④ 核心：只清 records，不動學生
+  for(const name in students){
+    students[name].records = [];
+    students[name].count = 0;
+  }
+
+  save();
+  updateUI();
+  updateDataStatus();
+
+  alert("🎉 學期結算完成！\n\n已準備好開始新學期 📚");
+}
+
+//安全重置資料
+function resetAllStudents(){
+
+  //第一次確認
+  if(!confirm(
+    "🧹 這是『重置班級』操作。\n\n" +
+    "⚠️ 會刪除【所有學生與借書紀錄】。\n\n" +
+    "確定要繼續嗎？"
+  )){
+    return;
+  }
+
+  //第二次確認（防誤按）
+  if(!confirm(
+    "⚠️ 再次確認：\n\n" +
+    "這個動作【無法復原】。\n\n" +
+    "確定要清空整個班級嗎？"
+  )){
+    return;
+  }
+
+  //核心：清空全部
+  students = {};
+  current = null;
+
+  save();
+  renderStudents();
+  updateDataStatus();
+
+  //關閉畫面
+  mainCard.style.display = "none";
+
+  alert("✅ 班級已重置完成，可以開始新增新學生了 👧👦");
+}
+
+function autoBackup(){
+  localStorage.setItem(
+    "students_backup_auto",
+    JSON.stringify(students)
+  )
+}
+
+setInterval(autoBackup, 60000);
+</script>
+
+<!-- 📊 本週借書彈窗 -->
+<div id="weeklyPopup" class="popup-mask" style="display:none">
+  <div class="popup-box">
+
+    <!-- ❌ 右上角關閉 -->
+    <div class="popup-close" onclick="closeWeeklyPopup()">❌</div>
+
+    <h2 id="popupStudentName"></h2>
+
+    <h3>📊 本週借書</h3>
+    <div id="popupWeekRange" class="week-note"></div>
+    <ul id="weeklyRecordsPopup"></ul>
+
+  </div>
+</div>
+
+<!-- 🔐 老師 PIN 驗證彈窗 -->
+<div id="pinPopup" class="popup-mask" style="display:none">
+  <div class="popup-box">
+    <h2>🔐 老師驗證</h2>
+
+    <p style="font-size:16px;color:#666">
+      請輸入老師 PIN 才能進入此功能
+    </p>
+
+    <input
+      id="pinInput"
+      type="password"
+      placeholder="請輸入 PIN碼"
+      style="font-size:22px;text-align:center"
+    >
+
+    <div style="margin-top:16px">
+      <button onclick="checkPin()">✅ 確認</button>
+      <button onclick="closePinPopup()">取消</button>
+    </div>
+  </div>
+</div>
+
+<div id="teacherTimerBar">
+  ⏳ 老師模式剩餘 <span id="teacherTimerText">--:--</span>
+</div>
+
+</body>
+</html>
